@@ -1,4 +1,4 @@
-import { groups, topics, cheat } from '../data/course.js';
+import { groups, topics, cheat } from '../data/course.js?v=20261225-02';
 
 const $ = (id) => document.getElementById(id);
 const STORAGE_KEYS = { theme: 'linAlThemeV3', progress: 'linAlProgressV3' };
