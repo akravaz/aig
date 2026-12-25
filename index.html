@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#101827">
   <meta name="description" content="Интерактивный тренажёр к дифференцированному зачёту по алгебре и геометрии: 24 темы, формулы, тесты и практика по реальному варианту.">
   <title>АиГ · Линейная алгебра — тренажёр к зачёту</title>
-  <link rel="stylesheet" href="assets/styles.css?v=20261225-06">
+  <link rel="stylesheet" href="assets/styles.css?v=20261225-10">
   <script>
     window.MathJax = {
       tex: {
@@ -21,7 +21,7 @@
     };
   </script>
   <script defer src="vendor/mathjax/es5/tex-chtml.js?v=3.2.1"></script>
-  <script type="module" src="assets/app.js?v=20261225-06"></script>
+  <script type="module" src="assets/app.js?v=20261225-10"></script>
 </head>
 <body>
   <a class="skip-link" href="#mainContent">Перейти к содержанию</a>
@@ -66,7 +66,7 @@
             <div class="hero-copy">
               <div class="eyebrow">ТРЕНАЖЁР К ДИФФЕРЕНЦИРОВАННОМУ ЗАЧЁТУ</div>
               <h1 id="homeTitle">Линейная алгебра<br>и аналитическая геометрия</h1>
-              <p>24 вопроса из списка преподавателя. Теория, математические формулы, примеры, тестирование и отдельная практика по фотографии реального варианта.</p>
+              <p>24 вопроса из списка преподавателя. Теория, математические формулы, примеры, тестирование и отдельная практика по двум фотографиям реальных вариантов №4 и №5.</p>
               <div class="hero-buttons">
                 <button class="button primary" type="button" data-action="navigate" data-view="topics">Начать подготовку <span>→</span></button>
                 <button class="button secondary" type="button" data-action="start-quiz">Пройти тест</button>
@@ -79,7 +79,7 @@
             <article class="stat-tile"><span class="stat-label">Вопросов к зачёту</span><strong>24</strong><small>по исходному списку</small></article>
             <article class="stat-tile"><span class="stat-label">Изучено</span><strong id="statDone">0</strong><small>тем отмечено готовыми</small></article>
             <article class="stat-tile"><span class="stat-label">Тренировочных вопросов</span><strong id="statQuiz">72</strong><small>по всем темам курса</small></article>
-            <article class="stat-tile"><span class="stat-label">Практика по фото</span><strong>11</strong><small>задач по читаемым пунктам</small></article>
+            <article class="stat-tile"><span class="stat-label">Заданий по вариантам</span><strong>24</strong><small>по двум фотографиям зачёта</small></article>
           </div>
 
           <div class="section-heading"><div><span class="section-kicker">СТРУКТУРА КУРСА</span><h2>Тематические блоки</h2><p>Выбери раздел, чтобы увидеть входящие в него вопросы.</p></div></div>
@@ -87,7 +87,7 @@
 
           <div class="section-heading section-heading-row"><div><span class="section-kicker">ПРОГРАММА ЗАЧЁТА</span><h2>Все 24 вопроса</h2><p>Открой тему, чтобы изучить теорию и разобранный пример.</p></div><label class="search-box"><span>⌕</span><input id="homeSearch" type="search" placeholder="Поиск по темам…" autocomplete="off"></label></div>
           <div class="topic-grid" id="homeTopicGrid"></div>
-          <section class="photo-promo"><div class="photo-promo-copy"><span class="section-kicker">ТРЕНИРОВКА ПО МАТЕРИАЛАМ</span><h2>Проверь себя на реальном варианте</h2><p>Отдельный режим с задачами, которые удалось уверенно прочитать на загруженной фотографии зачётной работы.</p><button class="button primary" type="button" data-action="navigate" data-view="practice">Открыть задания <span>→</span></button></div><div class="photo-promo-icon" aria-hidden="true">▧</div></section>
+          <section class="photo-promo"><div class="photo-promo-copy"><span class="section-kicker">ТРЕНИРОВКА ПО МАТЕРИАЛАМ</span><h2>Проверь себя на реальном варианте</h2><p>Два варианта зачётной работы: исходные фотографии, восстановленные задания и отдельное тестирование по каждому варианту.</p><button class="button primary" type="button" data-action="navigate" data-view="practice">Открыть задания <span>→</span></button></div><div class="photo-promo-icon" aria-hidden="true">▧</div></section>
         </section>
 
         <section class="view" id="view-topics" aria-labelledby="topicsTitle" hidden>
@@ -114,13 +114,14 @@
         </section>
 
         <section class="view" id="view-practice" aria-labelledby="practiceTitle" hidden>
-          <div class="page-heading"><div><span class="section-kicker">ТРЕНИРОВОЧНЫЙ МАТЕРИАЛ</span><h1 id="practiceTitle">Практика по реальному варианту</h1><p>Задачи перенесены с фотографии. Формулировки и числа сохранены там, где их удалось надёжно прочитать.</p></div></div>
+          <div class="page-heading"><div><span class="section-kicker">ТРЕНИРОВОЧНЫЙ МАТЕРИАЛ</span><h1 id="practiceTitle">Практика по реальному варианту</h1><p>Выбери один из двух вариантов, рассмотри исходную фотографию и пройди отдельную тренировку. Для размытых фрагментов отмечена приблизительная реконструкция.</p></div></div>
+          <div class="practice-variant-controls" id="practiceVariantControls" role="group" aria-label="Выбор варианта"></div>
           <div class="practice-layout">
             <div class="practice-intro panel-card">
-              <div class="practice-image-wrap"><a href="images/exam-photo.jpg" target="_blank" rel="noopener"><img src="images/exam-photo.jpg" alt="Фотография варианта зачётной работы по линейной алгебре"></a></div>
-              <div class="practice-image-caption">Исходная фотография варианта · нажми, чтобы открыть в полном размере</div>
-              <div class="note-box"><strong>О точности расшифровки</strong><p>Пункты 1 и 3 на фото заметно размыты, поэтому они не включены в тест. Задания 2 и 4–10 разобраны в тренировочном наборе. В одном пункте с матрицей индекс читается как \(a_{32}\).</p></div>
-              <button class="button primary full-width" type="button" data-action="start-practice">Начать тренировку по фото <span>→</span></button>
+              <div class="practice-image-wrap"><a id="practicePhotoLink" href="images/exam-variant4.jpg" target="_blank" rel="noopener"><img id="practicePhoto" src="images/exam-variant4.jpg" alt="Фотография варианта зачётной работы"></a></div>
+              <div class="practice-image-caption" id="practicePhotoCaption">Исходная фотография варианта · нажми, чтобы открыть в полном размере</div>
+              <div class="note-box" id="practiceAccuracyNote"><strong>О точности расшифровки</strong><p>В этом разделе использованы две фотографии вариантов зачёта.</p></div>
+              <button class="button primary full-width" id="practiceStartButton" type="button" data-action="start-practice">Начать тренировку · Вариант №4 →</button>
             </div>
             <div class="practice-task-list" id="practiceTaskList"></div>
           </div>

@@ -380,3 +380,27 @@ a { color: inherit; }
 .group-card-copy { flex: 1; min-width: 0; display: block; }
 
 .formula-annotated { overflow-wrap: anywhere; }
+
+
+/* Two source-based exam variants */
+.practice-variant-controls { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:-5px 0 16px; }
+.practice-variant-tab { min-width:0; display:flex; align-items:center; justify-content:space-between; gap:10px; text-align:left; padding:13px 15px; border:1px solid var(--line); border-radius:13px; background:var(--surface); color:var(--ink); cursor:pointer; transition:border-color .15s,background .15s,transform .15s; }
+.practice-variant-tab:hover { border-color:var(--accent); transform:translateY(-1px); }
+.practice-variant-tab.active { border-color:var(--accent); background:var(--accent-soft); box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 25%,transparent); }
+.practice-variant-tab span { font-size:12px; font-weight:850; }
+.practice-variant-tab small { font-size:9px; color:var(--muted); white-space:nowrap; }
+.practice-task-status.reconstructed, .task-status.reconstructed { color:#d19a43; }
+.practice-task .math-inline { overflow-wrap:anywhere; }
+.practice-image-wrap img { max-height:650px; }
+@media (max-width:600px) {
+  .practice-variant-controls { gap:7px; margin:0 0 11px; }
+  .practice-variant-tab { flex-direction:column; align-items:flex-start; justify-content:center; gap:3px; padding:11px 12px; }
+  .practice-variant-tab span { font-size:11px; }
+  .practice-variant-tab small { font-size:8px; }
+}
+
+/* Prevent long TeX and review text from widening mobile layouts */
+
+.quiz-area, .quiz-card, .review-list, .review-card, .explanation-box { min-width:0; max-width:100%; box-sizing:border-box; }
+.review-card, .explanation-box, .answer-option > span:last-child { overflow-wrap:anywhere; word-break:normal; }
+.review-card mjx-container, .explanation-box mjx-container, .answer-option mjx-container { max-width:100%; overflow-x:auto; overflow-y:hidden; }
