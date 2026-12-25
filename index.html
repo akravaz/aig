@@ -78,21 +78,17 @@
 .theme-toggle{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;border:1px solid #dfe5ef;background:#f7f9fd;color:#465570;border-radius:10px;padding:8px 11px;font-size:11px;font-weight:750}
 .theme-toggle:hover{border-color:#9cafff;background:#eef2ff}
 
-/* Mathematical notation in the formula index. */
-.math-line{display:flex;align-items:center;flex-wrap:wrap;gap:.22em;line-height:1.75}
-.math-line sup,.math-line sub{font-size:.72em;line-height:0;position:relative;vertical-align:baseline}
-.math-line sup{top:-.55em}.math-line sub{bottom:-.2em}
-.math-frac{display:inline-flex;vertical-align:middle;flex-direction:column;align-items:center;line-height:1.16;text-align:center;margin:0 .12em;white-space:nowrap}
-.math-frac>span:first-child{border-bottom:1px solid currentColor;padding:0 .22em .1em}
-.math-frac>span:last-child{padding:.1em .22em 0}
-.det2{display:inline-grid;grid-template-columns:auto auto;gap:.1em .55em;position:relative;vertical-align:middle;padding:.08em .48em;margin:0 .18em;line-height:1.2}
-.det2:before,.det2:after{content:"";position:absolute;top:-.12em;bottom:-.12em;width:2px;background:currentColor}
-.det2:before{left:0}.det2:after{right:0}
-.matrix2{display:inline-grid;grid-template-columns:auto auto;gap:.1em .6em;position:relative;vertical-align:middle;padding:.08em .55em;margin:0 .18em;line-height:1.2}
-.matrix2:before,.matrix2:after{content:"";position:absolute;top:-.12em;bottom:-.12em;width:2px;border-top:1.5px solid currentColor;border-bottom:1.5px solid currentColor}
-.matrix2:before{left:0;border-left:1.5px solid currentColor}.matrix2:after{right:0;border-right:1.5px solid currentColor}
-:root[data-theme="dark"] .math-frac>span:first-child{border-color:#e7edf7}
-@media(max-width:520px){.theme-toggle{padding:8px 9px}.theme-toggle span{display:none}.math-line{font-size:12px}}
+/* Native MathML / LaTeX-style formula layout. */
+.formula{display:block;overflow-x:auto;overflow-y:hidden;line-height:1.75;min-height:44px}
+.formula.center{text-align:center}
+.formula math{font-family:"Cambria Math","STIX Two Math","Latin Modern Math",serif;font-size:1.12em;color:inherit;vertical-align:middle;white-space:nowrap}
+.formula math[display="block"]{display:inline-block;min-width:min-content;max-width:100%;}
+.cheat-card .formula{display:flex;align-items:center;justify-content:center;min-height:58px;padding:12px 10px;text-align:center}
+.cheat-card .formula math{font-size:1.2em;}
+.tex-source{font-family:Georgia,serif}
+.math-render-error{color:#b42318}
+:root[data-theme="dark"] .formula math{color:#edf2fb}
+@media(max-width:520px){.formula math{font-size:1em}.cheat-card .formula math{font-size:1.08em}}
 
 </style>
 </head>
@@ -129,7 +125,7 @@
 <section id="view-topic" class="hide"><div id="topicDetail"></div></section>
 <section id="view-quiz" class="hide"><div class="quiz-wrap"><div class="section-head"><div><h3>Проверка знаний</h3><p>Выбери объём теста и раздел. Вопросы перемешиваются при каждом запуске.</p></div></div><div id="quizArea"></div></div></section>
 <section id="view-cards" class="hide"><div class="flash-wrap"><div class="section-head"><div><h3>Карточки для повторения</h3><p>Вспомни определение или формулу, затем переверни карточку.</p></div></div><div id="flashArea"></div></div></section>
-<section id="view-cheatsheet" class="hide"><div class="section-head"><div><h3>Шпаргалка формул</h3><p>Ключевые формулы курса в одном месте. Используй как быстрый повтор перед зачётом.</p></div></div><div class="cheat-grid" id="cheatGrid"></div></section>
+<section id="view-cheatsheet" class="hide"><div class="section-head"><div><h3>Шпаргалка формул</h3><p>Ключевые формулы курса в одном месте. Запись LaTeX преобразуется в математическую вёрстку MathML прямо в браузере — интернет не нужен.</p></div></div><div class="cheat-grid" id="cheatGrid"></div></section>
 <div class="footer">Учебный тренажёр по предоставленному списку вопросов · Работает автономно, без подключения к интернету</div>
 </div>
 </main>
@@ -242,68 +238,67 @@ const topics=[
 ];
 
 // A compact formula index, arranged by the five study blocks.
-const F=(html)=>`<span class="math-line">${html}</span>`;
-const frac=(top,bottom)=>`<span class="math-frac"><span>${top}</span><span>${bottom}</span></span>`;
-const det2=(a,b,c,d,kind='det2')=>`<span class="${kind}"><span>${a}</span><span>${b}</span><span>${c}</span><span>${d}</span></span>`;
+// Формулы шпаргалки хранятся в LaTeX и выводятся как нативный MathML.
+const F=(tex)=>`<span class="tex-source">${escapeHTML(tex)}</span>`;
 const cheat=[
  {title:'Комплексные числа',formulas:[
-  F('z = a + bi; &nbsp; i<sup>2</sup> = −1'),
-  F('|z| = √(a<sup>2</sup> + b<sup>2</sup>); &nbsp; z̄ = a − bi'),
-  F('z = r(cos φ + i sin φ) = re<sup>iφ</sup>'),
-  F('e<sup>iφ</sup> = cos φ + i sin φ'),
-  F('z<sup>n</sup> = r<sup>n</sup>(cos nφ + i sin nφ)')
+  F(String.raw`z=a+bi,\quad i^2=-1`),
+  F(String.raw`|z|=\sqrt{a^2+b^2},\quad \overline{z}=a-bi`),
+  F(String.raw`z=r(\cos\varphi+i\sin\varphi)=re^{i\varphi}`),
+  F(String.raw`e^{i\varphi}=\cos\varphi+i\sin\varphi`),
+  F(String.raw`z^n=r^n(\cos n\varphi+i\sin n\varphi)`)
  ]},
  {title:'Многочлены и простейшие дроби',formulas:[
-  F('P(x) = Q(x)S(x) + R(x), &nbsp; deg R &lt; deg Q'),
-  F('P(a) = 0 &nbsp; ⇔ &nbsp; (x − a) делит P(x)'),
-  F(`${frac('A<sub>1</sub>','x − a')} + ${frac('A<sub>2</sub>','(x − a)<sup>2</sup>')} + ⋯ + ${frac('A<sub>m</sub>','(x − a)<sup>m</sup>')}`),
-  F(`${frac('B<sub>1</sub>x + C<sub>1</sub>','q(x)')} + ⋯ + ${frac('B<sub>m</sub>x + C<sub>m</sub>','q(x)<sup>m</sup>')}`)
+  F(String.raw`P(x)=Q(x)S(x)+R(x),\quad \deg R<\deg Q`),
+  F(String.raw`P(a)=0\quad\Longleftrightarrow\quad (x-a)\mid P(x)`),
+  F(String.raw`\frac{A_1}{x-a}+\frac{A_2}{(x-a)^2}+\cdots+\frac{A_m}{(x-a)^m}`),
+  F(String.raw`\frac{B_1x+C_1}{q(x)}+\cdots+\frac{B_mx+C_m}{q(x)^m}`)
  ]},
  {title:'Матрицы и системы',formulas:[
-  F('(AB)<sup>T</sup> = B<sup>T</sup>A<sup>T</sup>; &nbsp; (AB)<sup>−1</sup> = B<sup>−1</sup>A<sup>−1</sup>'),
-  F('A<sup>*</sup> = Ā<sup>T</sup>'),
-  F('AX = B &nbsp; ⇒ &nbsp; X = A<sup>−1</sup>B'),
-  F('XA = B &nbsp; ⇒ &nbsp; X = BA<sup>−1</sup>'),
-  F('rank A = rank[A|b] &nbsp; ⇔ &nbsp; совместность системы')
+  F(String.raw`(AB)^T=B^TA^T,\quad (AB)^{-1}=B^{-1}A^{-1}`),
+  F(String.raw`A^*=\overline{A}^{\,T}`),
+  F(String.raw`AX=B\quad\Longrightarrow\quad X=A^{-1}B`),
+  F(String.raw`XA=B\quad\Longrightarrow\quad X=BA^{-1}`),
+  F(String.raw`\operatorname{rank}A=\operatorname{rank}[A\mid b]\quad\Longleftrightarrow\quad\text{система совместна}`)
  ]},
  {title:'Определители и формулы Крамера',formulas:[
-  F(`${det2('a','b','c','d')} = ad − bc`),
-  F('A<sub>ij</sub> = (−1)<sup>i+j</sup>M<sub>ij</sub>'),
-  F(`x<sub>i</sub> = ${frac('Δ<sub>i</sub>','Δ')}, &nbsp; Δ ≠ 0`),
-  F(`A<sup>−1</sup> = ${frac('1','det A')} · (Cof A)<sup>T</sup>`)
+  F(String.raw`\begin{vmatrix}a&b\\c&d\end{vmatrix}=ad-bc`),
+  F(String.raw`A_{ij}=(-1)^{i+j}M_{ij}`),
+  F(String.raw`x_i=\frac{\Delta_i}{\Delta},\quad \Delta\ne0`),
+  F(String.raw`A^{-1}=\frac{1}{\det A}\,(\operatorname{Cof}A)^T`)
  ]},
  {title:'Векторные произведения в R³',formulas:[
-  F('a · b = |a| |b| cos φ'),
-  F('|a × b| = |a| |b| sin φ'),
-  F('(a, b, c) = a · (b × c)'),
-  F('V = |(a, b, c)|')
+  F(String.raw`\mathbf a\cdot\mathbf b=|\mathbf a|\,|\mathbf b|\cos\varphi`),
+  F(String.raw`|\mathbf a\times\mathbf b|=|\mathbf a|\,|\mathbf b|\sin\varphi`),
+  F(String.raw`(\mathbf a,\mathbf b,\mathbf c)=\mathbf a\cdot(\mathbf b\times\mathbf c)`),
+  F(String.raw`V=|(\mathbf a,\mathbf b,\mathbf c)|`)
  ]},
  {title:'Прямая и плоскость',formulas:[
-  F('Ax + By + Cz + D = 0; &nbsp; n = (A, B, C)'),
-  F('r(t) = r<sub>0</sub> + ts'),
-  F(`sin α = ${frac('|s · n|','|s| |n|')}`),
-  F('Плоскость через точку r<sub>0</sub>: &nbsp; n · (r − r<sub>0</sub>) = 0')
+  F(String.raw`Ax+By+Cz+D=0,\quad \mathbf n=(A,B,C)`),
+  F(String.raw`\mathbf r(t)=\mathbf r_0+t\mathbf s`),
+  F(String.raw`\sin\alpha=\frac{|\mathbf s\cdot\mathbf n|}{|\mathbf s|\,|\mathbf n|}`),
+  F(String.raw`\mathbf n\cdot(\mathbf r-\mathbf r_0)=0`)
  ]},
  {title:'Линейные пространства и базис',formulas:[
-  F('α<sub>1</sub>v<sub>1</sub> + ⋯ + α<sub>m</sub>v<sub>m</sub> = 0'),
-  F('n векторов в R<sup>n</sup> независимы &nbsp; ⇔ &nbsp; det A ≠ 0'),
-  F('Базис = независимая система, порождающая пространство'),
-  F('x = α<sub>1</sub>e<sub>1</sub> + ⋯ + α<sub>n</sub>e<sub>n</sub>')
+  F(String.raw`\alpha_1\mathbf v_1+\cdots+\alpha_m\mathbf v_m=\mathbf 0`),
+  F(String.raw`n\text{ векторов в }\mathbb R^n\text{ независимы}\quad\Longleftrightarrow\quad\det A\ne0`),
+  F(String.raw`\text{Базис} = \text{независимая порождающая система}`),
+  F(String.raw`\mathbf x=\alpha_1\mathbf e_1+\cdots+\alpha_n\mathbf e_n`)
  ]},
  {title:'Скалярное произведение и норма',formulas:[
-  F('(x, y) = Σ<sub>k=1</sub><sup>n</sup> x<sub>k</sub>y<sub>k</sub> &nbsp; в R<sup>n</sup>'),
-  F('(x, y) = Σ<sub>k=1</sub><sup>n</sup> x<sub>k</sub>ȳ<sub>k</sub> &nbsp; в C<sup>n</sup>'),
-  F('|(x, y)| ≤ ‖x‖ ‖y‖'),
-  F('‖x‖ = √(x, x); &nbsp; ‖x + y‖ ≤ ‖x‖ + ‖y‖'),
-  F('x ⟂ y &nbsp; ⇔ &nbsp; (x, y) = 0'),
-  F('x = Σ<sub>i=1</sub><sup>n</sup>(x, e<sub>i</sub>)e<sub>i</sub> &nbsp; для ОНБ')
+  F(String.raw`(\mathbf x,\mathbf y)=\sum_{k=1}^{n}x_ky_k,\quad \mathbb R^n`),
+  F(String.raw`(\mathbf x,\mathbf y)=\sum_{k=1}^{n}x_k\overline{y_k},\quad \mathbb C^n`),
+  F(String.raw`| (\mathbf x,\mathbf y) |\leq \|\mathbf x\|\,\|\mathbf y\|`),
+  F(String.raw`\|\mathbf x\|=\sqrt{(\mathbf x,\mathbf x)},\quad \|\mathbf x+\mathbf y\|\leq\|\mathbf x\|+\|\mathbf y\|`),
+  F(String.raw`\mathbf x\perp\mathbf y\quad\Longleftrightarrow\quad(\mathbf x,\mathbf y)=0`),
+  F(String.raw`\mathbf x=\sum_{i=1}^{n}(\mathbf x,\mathbf e_i)\mathbf e_i\quad\text{для ОНБ}`)
  ]},
  {title:'Метод наименьших квадратов',formulas:[
-  F('min<sub>x</sub> ‖Ax − b‖<sup>2</sup>'),
-  F('A<sup>T</sup>Ax = A<sup>T</sup>b &nbsp; (вещественный случай)'),
-  F('A<sup>*</sup>Ax = A<sup>*</sup>b &nbsp; (комплексный случай)'),
-  F('x̂ = (A<sup>T</sup>A)<sup>−1</sup>A<sup>T</sup>b &nbsp; при rank A = n'),
-  F('r = b − Ax̂; &nbsp; A<sup>T</sup>r = 0')
+  F(String.raw`\min_{\mathbf x}\|A\mathbf x-\mathbf b\|^2`),
+  F(String.raw`A^TA\mathbf x=A^T\mathbf b\quad\text{(вещественный случай)}`),
+  F(String.raw`A^*A\mathbf x=A^*\mathbf b\quad\text{(комплексный случай)}`),
+  F(String.raw`\widehat{\mathbf x}=(A^TA)^{-1}A^T\mathbf b,\quad \operatorname{rank}A=n`),
+  F(String.raw`\mathbf r=\mathbf b-A\widehat{\mathbf x},\quad A^T\mathbf r=0`)
  ]}
 ];
 
@@ -315,11 +310,153 @@ function saveProgress(){try{localStorage.setItem('linAlCompleted',JSON.stringify
 function updateProgress(){const n=completed.size;$('statDone').textContent=n;$('topProgress').style.width=(n/24*100)+'%';$('topProgressText').textContent=n+' из 24 тем';}
 function buildNav(){let html='';groups.forEach(g=>{html+=`<div class="group-title">${g.name}</div>`;g.ids.forEach(id=>{let t=topics[id-1];html+=`<a href="#topic-${id}" class="topic-nav" id="nav-topic-${id}" onclick="openTopic(${id});return false"><span class="topic-num">${String(id).padStart(2,'0')}</span><span>${t.title}</span>${completed.has(id)?'<span style="margin-left:auto;color:#6ed1a3">✓</span>':''}</a>`})});$('topicNavigation').innerHTML=html;}
 function groupProgress(g){return Math.round(g.ids.filter(id=>completed.has(id)).length/g.ids.length*100)}
+// --- Автономный LaTeX → MathML рендерер (без CDN и внешних зависимостей) ---
+const MATH_NS='http://www.w3.org/1998/Math/MathML';
+function escapeHTML(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+function mathNode(tag,children=[],attrs={}){
+ const el=document.createElementNS(MATH_NS,tag);
+ Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,String(v)));
+ (Array.isArray(children)?children:[children]).filter(x=>x!==null&&x!==undefined).forEach(x=>el.appendChild(typeof x==='string'?document.createTextNode(x):x));
+ return el;
+}
+function mi(text,attrs={}){return mathNode('mi',String(text),attrs)}
+function mn(text){return mathNode('mn',String(text))}
+function mo(text,attrs={}){return mathNode('mo',String(text),attrs)}
+function mtext(text){return mathNode('mtext',String(text))}
+function mrow(nodes){const clean=(nodes||[]).filter(Boolean);return clean.length===1?clean[0]:mathNode('mrow',clean)}
+function appendMathScript(nodes,script,kind){
+ if(!nodes.length){nodes.push(kind==='sub'?mathNode('msub',[mi('x'),script]):mathNode('msup',[mi('x'),script]));return;}
+ let base=nodes.pop();
+ const symbolBase=['msub','msup','munder','mover','msubsup','munderover'].includes(base.nodeName)?base.children[0]:base;
+ const isSum=symbolBase.nodeName==='mo'&&['∑','∏','∫','⋃','⋂'].includes(symbolBase.textContent);
+ if(base.nodeName==='msub'){
+  const oldBase=base.children[0],oldSub=base.children[1];
+  base=kind==='sup'?(isSum?mathNode('munderover',[oldBase,oldSub,script]):mathNode('msubsup',[oldBase,oldSub,script])):mathNode('msub',[oldBase,script]);
+ }else if(base.nodeName==='msup'){
+  const oldBase=base.children[0],oldSup=base.children[1];
+  base=kind==='sub'?(isSum?mathNode('munderover',[oldBase,script,oldSup]):mathNode('msubsup',[oldBase,script,oldSup])):mathNode('msup',[oldBase,oldSup]);
+ }else if(isSum&&(base.nodeName==='munder'||base.nodeName==='mover')){
+  const oldBase=base.children[0],oldScript=base.children[1];
+  base=base.nodeName==='munder'&&kind==='sup'?mathNode('munderover',[oldBase,oldScript,script]):base.nodeName==='mover'&&kind==='sub'?mathNode('munderover',[oldBase,script,oldScript]):(kind==='sub'?mathNode('munder',[base,script]):mathNode('mover',[base,script]));
+ }else{
+  // Не теряем акцент над выражением (например, \overline{A}^{T}).
+  base=kind==='sub'?mathNode('msub',[base,script]):mathNode('msup',[base,script]);
+ }
+ nodes.push(base);
+}
+const TEX_COMMANDS={
+ alpha:['mi','α'],beta:['mi','β'],gamma:['mi','γ'],delta:['mi','δ'],epsilon:['mi','ε'],varepsilon:['mi','ϵ'],zeta:['mi','ζ'],eta:['mi','η'],theta:['mi','θ'],vartheta:['mi','ϑ'],iota:['mi','ι'],kappa:['mi','κ'],lambda:['mi','λ'],mu:['mi','μ'],nu:['mi','ν'],xi:['mi','ξ'],pi:['mi','π'],varpi:['mi','ϖ'],rho:['mi','ρ'],sigma:['mi','σ'],tau:['mi','τ'],upsilon:['mi','υ'],phi:['mi','φ'],varphi:['mi','ϕ'],chi:['mi','χ'],psi:['mi','ψ'],omega:['mi','ω'],Gamma:['mi','Γ'],Delta:['mi','Δ'],Theta:['mi','Θ'],Lambda:['mi','Λ'],Xi:['mi','Ξ'],Pi:['mi','Π'],Sigma:['mi','Σ'],Phi:['mi','Φ'],Psi:['mi','Ψ'],Omega:['mi','Ω'],
+ cdot:['mo','·'],times:['mo','×'],div:['mo','÷'],pm:['mo','±'],mp:['mo','∓'],le:['mo','≤'],leq:['mo','≤'],ge:['mo','≥'],geq:['mo','≥'],ne:['mo','≠'],neq:['mo','≠'],approx:['mo','≈'],equiv:['mo','≡'],sim:['mo','∼'],cong:['mo','≅'],in:['mo','∈'],notin:['mo','∉'],subset:['mo','⊂'],subseteq:['mo','⊆'],supset:['mo','⊃'],cup:['mo','∪'],cap:['mo','∩'],emptyset:['mi','∅'],infty:['mi','∞'],to:['mo','→'],rightarrow:['mo','→'],leftarrow:['mo','←'],Rightarrow:['mo','⇒'],Leftarrow:['mo','⇐'],Leftrightarrow:['mo','⇔'],Longleftrightarrow:['mo','⟺'],iff:['mo','⇔'],implies:['mo','⇒'],perp:['mo','⊥'],parallel:['mo','∥'],angle:['mo','∠'],degree:['mo','°'],therefore:['mo','∴'],because:['mo','∵'],partial:['mi','∂'],nabla:['mi','∇'],sum:['mo','∑'],prod:['mo','∏'],int:['mo','∫'],oint:['mo','∮'],lim:['mi','lim'],min:['mi','min'],max:['mi','max'],cdots:['mo','⋯'],ldots:['mo','…'],dots:['mo','…'],vdots:['mo','⋮'],ddots:['mo','⋱'],quad:['space','1em'],qquad:['space','2em'],enspace:['space','.5em'],thinspace:['space','.2em'],
+ lvert:['mo','|'],rvert:['mo','|'],lVert:['mo','‖'],rVert:['mo','‖'],mid:['mo','|'], Re:['mi','Re',{mathvariant:'normal'}],Im:['mi','Im',{mathvariant:'normal'}],
+};
+function texReadGroup(st){while(st.i<st.s.length&&/\s/.test(st.s[st.i]))st.i++;if(st.s[st.i]==='{'){st.i++;const out=texReadSequence(st,true);if(st.s[st.i]==='}')st.i++;return mrow(out);}const atom=texReadAtom(st);return Array.isArray(atom)?mrow(atom):atom;}
+function texReadRawGroup(st){while(st.i<st.s.length&&/\s/.test(st.s[st.i]))st.i++;if(st.s[st.i]!=='{')return '';st.i++;let depth=1,start=st.i;while(st.i<st.s.length&&depth){if(st.s[st.i]==='{')depth++;else if(st.s[st.i]==='}')depth--;st.i++;}return st.s.slice(start,st.i-1);}
+function splitTexRows(source){const rows=[];let cells=[],buf='',depth=0;for(let i=0;i<source.length;){if(source[i]==='{'){depth++;buf+=source[i++];continue;}if(source[i]==='}'){depth=Math.max(0,depth-1);buf+=source[i++];continue;}if(depth===0&&source[i]==='\\'&&source[i+1]==='\\'){cells.push(buf);rows.push(cells);cells=[];buf='';i+=2;continue;}if(depth===0&&source[i]==='&'){cells.push(buf);buf='';i++;continue;}buf+=source[i++];}cells.push(buf);rows.push(cells);return rows;}
+function texReadEnvironment(st,env){
+ const end='\\end{'+env+'}';let depth=0,start=st.i,at=st.i;
+ while(at<st.s.length){if(st.s[at]==='{')depth++;else if(st.s[at]==='}')depth=Math.max(0,depth-1);if(depth===0&&st.s.startsWith(end,at))break;at++;}
+ const body=st.s.slice(start,at);st.i=Math.min(st.s.length,at+end.length);
+ const rows=splitTexRows(body).map(row=>mathNode('mtr',row.map(cell=>mathNode('mtd',[mrow(parseTexNodes(cell))]))));
+ const table=mathNode('mtable',rows,{columnalign:'center',rowspacing:'0.45em',columnspacing:'0.8em'});
+ const fences={pmatrix:['(',')'],bmatrix:['[',']'],Bmatrix:['{','}'],vmatrix:['|','|'],Vmatrix:['‖','‖'],cases:['{',''],matrix:['',''],aligned:['',''],array:['','']};
+ const [left,right]=fences[env]||['(',')'];return mrow([left?mo(left):null,table,right?mo(right):null]);
+}
+function texReadCommand(st){
+ st.i++;if(st.i>=st.s.length)return mo('\\');
+ if(!/[A-Za-z]/.test(st.s[st.i])){const c=st.s[st.i++];const mapped={'{':'{','}':'}','%':'%','$':'$','_':'_','#':'#','&':'&',',':'',';':'','!':'',' ':'','|':'|'};return mapped[c]===''?null:mo(mapped[c]??c);}
+ const begin=st.i;while(st.i<st.s.length&&/[A-Za-z]/.test(st.s[st.i]))st.i++;const name=st.s.slice(begin,st.i);
+ if(name==='begin'){const env=texReadRawGroup(st);return texReadEnvironment(st,env);}
+ if(name==='end'){texReadRawGroup(st);return null;}
+ if(name==='frac'||name==='dfrac'||name==='tfrac'){const a=texReadGroup(st),b=texReadGroup(st);return mathNode('mfrac',[a,b]);}
+ if(name==='sqrt'){let index=null;if(st.s[st.i]==='['){st.i++;const a=st.i;while(st.i<st.s.length&&st.s[st.i]!==']')st.i++;index=st.s.slice(a,st.i);if(st.s[st.i]===']')st.i++;}const rad=texReadGroup(st);return index?mathNode('mroot',[rad,mrow(parseTexNodes(index))]):mathNode('msqrt',[rad]);}
+ if(name==='overline'||name==='bar'||name==='widehat'||name==='hat'||name==='widetilde'||name==='tilde'||name==='vec'){const base=texReadGroup(st);const mark={overline:'¯',bar:'¯',widehat:'^',hat:'ˆ',widetilde:'~',tilde:'˜',vec:'→'}[name];return mathNode('mover',[base,mo(mark)],{accent:'true'});}
+ if(name==='underline'){return mathNode('munder',[texReadGroup(st),mo('_')],{accentunder:'true'});}
+ if(['mathbb','mathbf','mathrm','mathcal','mathfrak','mathit','boldsymbol'].includes(name)){const arg=texReadGroup(st);const variant={mathbb:'double-struck',mathbf:'bold',mathrm:'normal',mathcal:'script',mathfrak:'fraktur',mathit:'italic',boldsymbol:'bold'}[name];return mathNode('mstyle',[arg],{mathvariant:variant});}
+ if(name==='operatorname'||name==='text'){const raw=texReadRawGroup(st);return name==='text'?mtext(raw):mi(raw,{mathvariant:'normal'});}
+ if(name==='left'||name==='right'||name==='displaystyle'||name==='textstyle'||name==='limits'||name==='nolimits')return null;
+ if(name==='over'){return mo('/');}
+ if(name==='not'){return mo('̸');}
+ const mapped=TEX_COMMANDS[name];if(mapped){if(mapped[0]==='space')return mathNode('mspace',[],{width:mapped[1]});return mathNode(mapped[0],mapped[1],mapped[2]||{});}
+ if(name==='Re'||name==='Im')return mi(name,{mathvariant:'normal'});
+ return mi(name,{mathvariant:'normal'});
+}
+function texReadAtom(st){
+ if(st.i>=st.s.length)return null;const c=st.s[st.i];
+ if(c==='\\')return texReadCommand(st);
+ if(c==='{'){st.i++;const inner=texReadSequence(st,true);if(st.s[st.i]==='}')st.i++;return mrow(inner);}
+ if(c==='}')return null;
+ if(c==='^'||c==='_'){st.i++;return {script:c==='^'?'sup':'sub',node:texReadGroup(st)};}
+ if(/[0-9]/.test(c)){let a=st.i++;while(st.i<st.s.length&&/[0-9.,]/.test(st.s[st.i]))st.i++;return mn(st.s.slice(a,st.i));}
+ if(/[A-Za-z]/.test(c)){let a=st.i++;while(st.i<st.s.length&&/[A-Za-z]/.test(st.s[st.i]))st.i++;const word=st.s.slice(a,st.i);if(['sin','cos','tan','cot','arcsin','arccos','arctan','log','ln','det','rank','deg','arg','Re','Im','min','max'].includes(word))return mi(word,{mathvariant:'normal'});return word.split('').map(ch=>mi(ch));}
+ if(c==='~'){st.i++;return mathNode('mspace',[],{width:'0.25em'});}
+ st.i++;const symbols={'−':'−','–':'−','*':'∗','≤':'≤','≥':'≥','≠':'≠','⇔':'⇔','⇒':'⇒','→':'→','×':'×','·':'·','∈':'∈','∉':'∉','⊥':'⊥','∞':'∞','∑':'∑','√':'√','‖':'‖','…':'…','∥':'∥'};return mo(symbols[c]||c);
+}
+function texReadSequence(st,stopAtBrace=false){const out=[];while(st.i<st.s.length){if(stopAtBrace&&st.s[st.i]==='}')break;const atom=texReadAtom(st);if(!atom)continue;if(atom.script){appendMathScript(out,atom.node,atom.script);continue;}if(Array.isArray(atom))out.push(...atom);else out.push(atom);}return out;}
+function parseTexNodes(tex){const st={s:String(tex),i:0};return texReadSequence(st,false);}
+function texToMathNode(tex,display=true){return mathNode('math',parseTexNodes(tex),{xmlns:MATH_NS,display:display?'block':'inline'});}
+
+// Конвертация уже имеющихся формульных блоков в MathML: старые темы сохраняют содержание.
+const SUPER_MAP={'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','ⁿ':'n','ⁱ':'i','⁺':'+','⁻':'−','⁼':'=','⁽':'(','⁾':')'};
+const SUB_MAP={'₀':'0','₁':'1','₂':'2','₃':'3','₄':'4','₅':'5','₆':'6','₇':'7','₈':'8','₉':'9','ₙ':'n','ᵢ':'i','ⱼ':'j','ₖ':'k','ₗ':'l','ₘ':'m'};
+const GREEK_SET='αβγδεζηθικλμνξοπρστυφχψωΓΔΘΛΞΠΣΦΨΩ';
+const NORMAL_WORDS=new Set(['sin','cos','tg','ctg','arctan','arcsin','arccos','arg','Re','Im','rank','deg','det','min','max','log','ln','tr','diag','Ker','Im']);
+function legacyTextNodes(text){
+ const out=[];const chars=Array.from(String(text));
+ for(let i=0;i<chars.length;){const c=chars[i];
+  if(/\s/.test(c)){while(i<chars.length&&/\s/.test(chars[i]))i++;out.push(mathNode('mspace',[],{width:'0.28em'}));continue;}
+  if(SUPER_MAP[c]!==undefined||SUB_MAP[c]!==undefined){const isSup=SUPER_MAP[c]!==undefined;let script='';while(i<chars.length&&(isSup?SUPER_MAP[chars[i]]!==undefined:SUB_MAP[chars[i]]!==undefined)){script+=(isSup?SUPER_MAP[chars[i]]:SUB_MAP[chars[i]]);i++;}if(!script)script=isSup?SUPER_MAP[c]:SUB_MAP[c];if(i<chars.length&&chars[i]===c)i++;appendMathScript(out,isSup?mn(script):mi(script),isSup?'sup':'sub');continue;}
+  if(/[0-9]/.test(c)){let val='';while(i<chars.length&&/[0-9.,]/.test(chars[i]))val+=chars[i++];out.push(mn(val));continue;}
+  if(/[A-Za-z]/.test(c)){let word='';while(i<chars.length&&/[A-Za-z]/.test(chars[i]))word+=chars[i++];if(NORMAL_WORDS.has(word))out.push(mi(word,{mathvariant:'normal'}));else for(const ch of word)out.push(mi(ch));continue;}
+  if(/[А-Яа-яЁё]/.test(c)){let word='';while(i<chars.length&&/[А-Яа-яЁё]/.test(chars[i]))word+=chars[i++];out.push(mtext(word));continue;}
+  if(GREEK_SET.includes(c)){out.push(mi(c));i++;continue;}
+  if(c==='|'&&chars[i+1]==='|'){out.push(mo('‖'));i+=2;continue;}
+  if(c==='−'||c==='–')out.push(mo('−'));
+  else if('+=<>≤≥≠≈⇔⇒→←×·⋅∈∉⊂⊆∪∩⊥∥∧∨:;,.()[]{}|/\\±∓∑∏∫√∞∅∇∂*^'.includes(c))out.push(mo(c));
+  else if(c==='̄'&&out.length){const base=out.pop();out.push(mathNode('mover',[base,mo('¯')],{accent:'true'}));}
+  else out.push(mtext(c));i++;
+ }
+ return out;
+}
+function legacyNodeToMath(node){
+ if(node.nodeType===Node.TEXT_NODE)return legacyTextNodes(node.nodeValue);
+ if(node.nodeType!==Node.ELEMENT_NODE)return [];
+ const cls=node.classList;
+ if(cls.contains('math-frac')){const a=node.children[0],b=node.children[1];return [mathNode('mfrac',[mrow(legacyChildrenToMath(a)),mrow(legacyChildrenToMath(b))])];}
+ if(cls.contains('det2')||cls.contains('matrix2')){const cells=[...node.children].map(c=>mathNode('mtd',[mrow(legacyChildrenToMath(c))]));const table=mathNode('mtable',[mathNode('mtr',cells)],{columnalign:'center'});return [mrow([mo(cls.contains('det2')?'|':'['),table,mo(cls.contains('det2')?'|':']')])];}
+ if(node.tagName==='SUP'||node.tagName==='SUB')return [{legacyScript:node.tagName==='SUP'?'sup':'sub',node:mrow(legacyChildrenToMath(node))}];
+ if(node.tagName==='BR')return [mo(';')];
+ return legacyChildrenToMath(node);
+}
+function legacyChildrenToMath(node){
+ const out=[];for(const child of [...node.childNodes]){const converted=legacyNodeToMath(child);for(const item of converted){if(item&&item.legacyScript)appendMathScript(out,item.node,item.legacyScript);else out.push(item);}}return out;
+}
+function typesetDelimitedMath(root){
+ if(!root||!document.createTreeWalker)return;
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode(node){
+  const parent=node.parentElement;
+  if(!parent||parent.closest('math,script,style,textarea,code,pre,.formula'))return NodeFilter.FILTER_REJECT;
+  return /\\\(|\\\[/.test(node.nodeValue||'')?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;
+ }});
+ const textNodes=[];while(walker.nextNode())textNodes.push(walker.currentNode);
+ const pattern=/\\\(([\s\S]+?)\\\)|\\\[([\s\S]+?)\\\]/g;
+ textNodes.forEach(textNode=>{
+  const raw=textNode.nodeValue||'';let match,last=0,found=false;const fragment=document.createDocumentFragment();
+  while((match=pattern.exec(raw))){found=true;if(match.index>last)fragment.appendChild(document.createTextNode(raw.slice(last,match.index)));const display=match[2]!==undefined,tex=display?match[2]:match[1];try{fragment.appendChild(texToMathNode(tex,display));}catch(err){fragment.appendChild(document.createTextNode(match[0]));}last=pattern.lastIndex;}
+  if(found){if(last<raw.length)fragment.appendChild(document.createTextNode(raw.slice(last)));textNode.parentNode.replaceChild(fragment,textNode);}pattern.lastIndex=0;
+ });
+}
+function typesetMath(root){
+ if(!root)return;
+ root.querySelectorAll('.tex-source').forEach(el=>{const tex=el.textContent||'';try{const host=el.closest('.formula');if(host)host.dataset.mathRendered='true';el.replaceWith(texToMathNode(tex,true));}catch(err){el.textContent=tex;el.classList.add('math-render-error');}});
+ root.querySelectorAll('.formula:not([data-math-rendered])').forEach(el=>{try{const nodes=legacyChildrenToMath(el);const math=mathNode('math',nodes,{xmlns:MATH_NS,display:'block'});el.replaceChildren(math);el.dataset.mathRendered='true';}catch(err){el.dataset.mathRenderError='true';}});
+ typesetDelimitedMath(root);
+}
+
 function renderGroups(){ $('groupsGrid').innerHTML=groups.map((g,i)=>`<div class="group-card" onclick="filterToGroup(${i})"><div class="group-icon">${g.icon}</div><div style="min-width:0;flex:1"><h4>${g.name}</h4><p>${g.desc}</p><div class="group-meta"><span>Вопросы ${g.range}</span><span>·</span><span>${g.ids.filter(id=>completed.has(id)).length}/${g.ids.length} готово</span><span class="mini-bar"><i style="width:${groupProgress(g)}%"></i></span></div></div></div>`).join('');}
 function renderTopicGrid(q='',target='homeTopicGrid',group=null){const term=q.trim().toLowerCase();let list=topics.filter(t=>(group===null||t.group===group)&&(!term||(t.title+' '+t.short+' '+t.plan).toLowerCase().includes(term)));$(target).innerHTML=list.length?list.map(t=>`<div class="topic-card ${completed.has(t.id)?'done':''}" onclick="openTopic(${t.id})"><div class="topic-top"><span class="topic-number">ВОПРОС ${String(t.id).padStart(2,'0')}</span><span class="done-dot">${completed.has(t.id)?'✓':''}</span></div><h4>${t.title}</h4><p>${t.short}</p><span class="tag">${groups[t.group].name}</span></div>`).join(''):'<div class="empty" style="grid-column:1/-1">По такому запросу ничего не найдено.</div>';}
 function showView(view){currentView=view;document.querySelectorAll('[id^="view-"]').forEach(el=>el.classList.add('hide'));$('view-'+view).classList.remove('hide');document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.view===view));let names={home:'Главная',topics:'Все вопросы',topic:'Теория по вопросу',quiz:'Тестирование',cards:'Карточки',cheatsheet:'Шпаргалка формул'};$('crumbTitle').textContent=names[view]||'Подготовка';toggleMenu(false);if(view==='topics')renderTopicGrid($('topicSearch')?.value||'','allTopicGrid');if(view==='cards'&&!flashDeck.length)resetFlash();if(view==='cheatsheet')renderCheat();}
 function filterToGroup(i){showView('topics');renderTopicGrid('','allTopicGrid',i);$('topicSearch').value='';$('crumbTitle').textContent=groups[i].name;}
-function openTopic(id){activeTopic=id;let t=topics[id-1];showView('topic');$('crumbTitle').textContent='Вопрос '+id;$('topicNavigation').querySelectorAll('.topic-nav').forEach(a=>a.classList.toggle('current',a.id==='nav-topic-'+id));$('topicDetail').innerHTML=`<div class="panel"><div class="topic-header"><div class="topic-badge">${String(id).padStart(2,'0')}</div><div style="flex:1;min-width:0"><h2>${t.title}</h2><div class="meta">${groups[t.group].name} · Вопрос ${id} из 24</div></div><div class="topic-actions"><button class="icon-btn" onclick="prevTopic()">← Назад</button><button class="icon-btn" onclick="nextTopic()">Далее →</button></div></div><div class="topic-layout"><article class="topic-body"><div class="callout"><b>План ответа:</b> ${t.plan}</div>${t.theory}<h3>Пример</h3><div class="example"><div class="example-label">Разбор</div>${t.example}</div><h3>Формулы для запоминания</h3>${t.formula}<div class="topic-footer"><button class="icon-btn" onclick="prevTopic()">← Предыдущий вопрос</button><button class="btn ${completed.has(id)?'btn-light':'btn-primary'}" onclick="toggleComplete(${id})">${completed.has(id)?'✓ Тема изучена':'Отметить как изученную'}</button><button class="icon-btn" onclick="nextTopic()">Следующий вопрос →</button></div></article><aside class="topic-aside"><div class="side-note"><h4>Что важно запомнить</h4><div class="key-list">${t.keys.map(k=>`<div class="key-item"><b>${k[0]}</b>${k[1]}</div>`).join('')}</div></div><div class="side-note"><h4>Самопроверка</h4><p>Попробуй ответить вслух, не подглядывая в материал:</p><ol>${t.plan.split(';').map(s=>`<li>${s.trim()}</li>`).join('')}</ol><button class="btn btn-primary" style="width:100%;margin-top:5px" onclick="startQuiz(${t.group})">Тест по этому блоку</button></div></aside></div></div>`;buildNav();}
+function openTopic(id){activeTopic=id;let t=topics[id-1];showView('topic');$('crumbTitle').textContent='Вопрос '+id;$('topicNavigation').querySelectorAll('.topic-nav').forEach(a=>a.classList.toggle('current',a.id==='nav-topic-'+id));$('topicDetail').innerHTML=`<div class="panel"><div class="topic-header"><div class="topic-badge">${String(id).padStart(2,'0')}</div><div style="flex:1;min-width:0"><h2>${t.title}</h2><div class="meta">${groups[t.group].name} · Вопрос ${id} из 24</div></div><div class="topic-actions"><button class="icon-btn" onclick="prevTopic()">← Назад</button><button class="icon-btn" onclick="nextTopic()">Далее →</button></div></div><div class="topic-layout"><article class="topic-body"><div class="callout"><b>План ответа:</b> ${t.plan}</div>${t.theory}<h3>Пример</h3><div class="example"><div class="example-label">Разбор</div>${t.example}</div><h3>Формулы для запоминания</h3>${t.formula}<div class="topic-footer"><button class="icon-btn" onclick="prevTopic()">← Предыдущий вопрос</button><button class="btn ${completed.has(id)?'btn-light':'btn-primary'}" onclick="toggleComplete(${id})">${completed.has(id)?'✓ Тема изучена':'Отметить как изученную'}</button><button class="icon-btn" onclick="nextTopic()">Следующий вопрос →</button></div></article><aside class="topic-aside"><div class="side-note"><h4>Что важно запомнить</h4><div class="key-list">${t.keys.map(k=>`<div class="key-item"><b>${k[0]}</b>${k[1]}</div>`).join('')}</div></div><div class="side-note"><h4>Самопроверка</h4><p>Попробуй ответить вслух, не подглядывая в материал:</p><ol>${t.plan.split(';').map(s=>`<li>${s.trim()}</li>`).join('')}</ol><button class="btn btn-primary" style="width:100%;margin-top:5px" onclick="startQuiz(${t.group})">Тест по этому блоку</button></div></aside></div></div>`;typesetMath($('topicDetail'));buildNav();}
 function toggleComplete(id){if(completed.has(id))completed.delete(id);else completed.add(id);saveProgress();renderGroups();renderTopicGrid($('homeSearch')?.value||'','homeTopicGrid');renderTopicGrid($('topicSearch')?.value||'','allTopicGrid');openTopic(id);}
 function nextTopic(){openTopic(activeTopic===24?1:activeTopic+1)}function prevTopic(){openTopic(activeTopic===1?24:activeTopic-1)}
 function toggleMenu(force){const open=force===undefined?!$('sidebar').classList.contains('open'):force;$('sidebar').classList.toggle('open',open);$('overlay').classList.toggle('show',open)}
@@ -352,6 +489,7 @@ function renderQuizQuestion(){
  if(!q||!Array.isArray(q.answers)||q.answers.length!==4){$('quizArea').innerHTML='<div class="quiz-card">Не удалось загрузить вопрос. Перезапусти тест.</div>';return;}
  s.answered=false;
  $('quizArea').innerHTML=`<div class="quiz-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div class="quiz-qmeta">Вопрос ${s.i+1} из ${s.questions.length}</div><div class="quiz-qmeta">Верно: ${s.correct}</div></div><div class="quiz-progress"><span style="width:${(s.i/s.questions.length)*100}%"></span></div><div class="quiz-qmeta">ТЕМА ${q.topic}: ${q.topicTitle}</div><div class="quiz-question">${q.q}</div><div class="answers">${q.answers.map((a,i)=>`<button class="answer" id="answer-${i}" data-answer-index="${i}" type="button"><span class="letter">${'АБВГ'[i]}</span><span>${a}</span></button>`).join('')}</div><div id="quizExplanation" aria-live="polite"></div><div class="quiz-foot"><span class="muted" style="font-size:10px">Выбери один вариант ответа</span><button class="btn btn-primary hide" id="quizNext" type="button">${s.i===s.questions.length-1?'Показать результат':'Следующий вопрос →'}</button></div></div>`;
+ typesetMath($('quizArea'));
  q.answers.forEach((_,i)=>$('answer-'+i).addEventListener('click',()=>chooseAnswer(i)));
  $('quizNext').addEventListener('click',nextQuizQuestion);
 }
@@ -382,7 +520,7 @@ function renderQuizResult(){
 function resetFlash(){flashDeck=shuffle(topics.map(t=>({front:t.title,back:t.plan+'\n\n'+t.keys.map(k=>k[0]+': '+k[1]).join('\n'),topic:t.id})));flashIndex=0;flashBack=false;renderFlash();}
 function renderFlash(){if(!flashDeck.length)resetFlash();let f=flashDeck[flashIndex];$('flashArea').innerHTML=`<div class="flashcard" onclick="flipFlash()"><div class="flash-label">${flashBack?'ОТВЕТ':'ВОПРОС'} · ТЕМА ${f.topic}</div><h3>${flashBack?'План ответа и главное':f.front}</h3>${flashBack?`<p style="white-space:pre-line">${f.back}</p>`:'<p>Вспомни определение, основные свойства и формулы.</p>'}<div class="flash-hint">Нажми на карточку, чтобы ${flashBack?'вернуться к вопросу':'увидеть ответ'}</div></div><div class="flash-controls"><button class="icon-btn" onclick="event.stopPropagation();moveFlash(-1)">← Назад</button><span class="flash-count">${flashIndex+1} / ${flashDeck.length}</span><button class="icon-btn" onclick="event.stopPropagation();moveFlash(1)">Далее →</button><button class="icon-btn" onclick="event.stopPropagation();resetFlash()">↻ Перемешать</button></div><div style="text-align:center"><button class="btn btn-primary" onclick="openTopic(${f.topic})">Открыть подробную теорию →</button></div>`;}
 function flipFlash(){flashBack=!flashBack;renderFlash()}function moveFlash(d){flashIndex=(flashIndex+d+flashDeck.length)%flashDeck.length;flashBack=false;renderFlash()}
-function renderCheat(){$('cheatGrid').innerHTML=cheat.map(c=>`<div class="cheat-card"><h4>${c.title}</h4>${c.formulas.map(f=>`<div class="formula">${f}</div>`).join('')}</div>`).join('');}
+function renderCheat(){$('cheatGrid').innerHTML=cheat.map(c=>`<div class="cheat-card"><h4>${c.title}</h4>${c.formulas.map(f=>`<div class="formula">${f}</div>`).join('')}</div>`).join('');typesetMath($('cheatGrid'));}
 function applyTheme(theme){
  const safeTheme=theme==='dark'?'dark':'light';
  document.documentElement.dataset.theme=safeTheme;
